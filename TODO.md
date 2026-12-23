@@ -42,7 +42,7 @@ Dataset:
 ## Hari 2 — Complaint Mining, ABSA, Spike Alert & Rangka Dashboard (~5 jam)
 ### Sisa Phase 3: Complaint Mining (~1,5 jam)
 - [x] `03_nlp_absa_spike.ipynb`: ekstrak *keyword/n-gram* keluhan dominan per aspek, per SKU, dan pada *hidden complaints*.
-- [x] Simpan hasil ekstraksi frasa keluhan ke `data/processed/complaint_phrases.csv`.
+- [x] Simpan hasil ekstraksi frasa keluhan ke `data/processed/complaint_phrases.csv` (`102` baris).
 
 ### Phase 4: ABSA Modeling & Spike Detection (~2,5 jam)
 - [x] Bangun `src/absa.py`:
@@ -71,6 +71,5 @@ Dataset:
 - [x] Tulis `tests/test_pipeline.py` & pastikan `pytest -v` lolos semua (cleaning, `is_recommended`, parsing `skin_types`, input kosong/`NaN`, prediksi `src/absa.py`, dan trigger `src/spike.py`).
 - [x] Uji dashboard dengan `AppTest` (`9/9 passed`).
 - [ ] Ambil screenshot `assets/tab1.png`, `assets/tab2.png`, `assets/tab3.png`.
-- [x] Tulis `README.md` (masalah bisnis, dataset, 4 pertanyaan prioritas, hasil metrik, cara run lokal). *(Sisa: tautan Live Demo setelah deploy)*.
-- [ ] Push ke GitHub & deploy ke Streamlit Community Cloud (`app/dashboard.py`), lalu cek akhir di mode Incognito.
-- [ ] Tambahkan sebagai **Project 7** di `project.md`.
+- [x] Tulis `README.md` (masalah bisnis, dataset, 4 pertanyaan prioritas, hasil metrik, cara run lokal, tautan Live Demo).
+- [x] Push ke GitHub (`JohanaOktaviaRamadhani/cosrx-feedback`) & deploy ke Streamlit Community Cloud (`https://cosrx-feedback-marketing4.streamlit.app/`), lalu cek akhir di mode Incognito.

@@ -2,6 +2,8 @@
 
 Proyek portofolio *end-to-end* untuk memetakan kelemahan produk skincare **COSRX** secara objektif dari ulasan pelanggan di Sociolla menggunakan **Aspect-Based Sentiment Analysis (ABSA)**, **Hidden Complaint Mining**, dan **Rolling Spike Detection**.
 
+**Live Demo:** [cosrx-feedback-marketing4.streamlit.app](https://cosrx-feedback-marketing4.streamlit.app/)
+
 ---
 
 ## 1. Produk yang Dianalisis
@@ -27,7 +29,7 @@ Analisis berfokus pada **2 produk unggulan (SKU) COSRX** yang memiliki karakteri
 
 ### Dataset Hasil Pengolahan (`data/processed/`)
 - **`cosrx_reviews_clean.csv`** (`8.316` baris × `49` kolom): gabungan kedua file ulasan yang telah di-*join* dengan katalog produk, dibersihkan, serta dilengkapi 16 kolom biner `skin_*`, `primary_skin_type`, `star_avg`, dan kolom bantu waktu.
-- **`complaint_phrases.csv`** (`116` baris): daftar frasa keluhan (*unigram/bigram*) dominan per SKU dan aspek untuk ulasan ≤2 bintang serta *hidden complaints*.
+- **`complaint_phrases.csv`** (`102` baris): daftar frasa keluhan (*unigram/bigram*) dominan per SKU dan aspek untuk ulasan ≤2 bintang (`72` baris) serta *hidden complaints* (`30` baris).
 
 ---
 
@@ -63,7 +65,7 @@ Analisis berfokus pada **2 produk unggulan (SKU) COSRX** yang memiliki karakteri
    - Membangun deteksi lonjakan bulanan berbasis *rolling baseline* 6 bulan dan *z-score* dengan status **`🟢 Aman`**, **`🟡 Waspada`**, dan **`🔴 Lonjakan`**.
 
 5. **Dashboard Interaktif & Pengujian ([app/dashboard.py](app/dashboard.py), [tests/test_pipeline.py](tests/test_pipeline.py)):**
-   - Dashboard Streamlit 3 tab (**Weakness Matrix**, **Live Replay Monitor** dengan `@st.fragment`, dan **Review Analyzer**) bertema COSRX (`.streamlit/config.toml`).
+   - Dashboard Streamlit **Monitoring Ulasan COSRX** dengan 3 tab (**Weakness Matrix**, **Live Replay Monitor** dengan `@st.fragment`, dan **Review Analyzer**) bertema COSRX (`.streamlit/config.toml`).
    - Seluruh metrik dibaca dinamis dari `models/metrics.json` dan diuji dengan `pytest` + Streamlit `AppTest` (**9/9 passed**).
 
 ---

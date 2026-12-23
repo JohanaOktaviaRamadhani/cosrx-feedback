@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import sys
 from pathlib import Path
 
@@ -31,9 +32,8 @@ MODELS_DIR = ROOT_DIR / "models"
 
 # ── Palet Warna COSRX (Utama: Putih | Sekunder Setara: Biru & Kuning) ───────
 COSRX_CYAN = "#00B2E2"
-COSRX_CYAN_DARK = "#008EB5"
 COSRX_YELLOW = "#FFD100"
-COSRX_YELLOW_CHART = "#EAB308"  # Kuning kontras tinggi untuk bar/garis di atas putih
+COSRX_YELLOW_CHART = "#EAB308"
 COSRX_BLACK = "#12161A"
 COSRX_WHITE = "#FFFFFF"
 COSRX_BG = "#F6F8FA"
@@ -48,7 +48,6 @@ STATUS_WARN_BORDER = "#EAB308"
 STATUS_DANGER_BG = "#FFEAEA"
 STATUS_DANGER_BORDER = "#DC2626"
 
-# Perbandingan 2 SKU: Biru COSRX vs Kuning Amber (seimbang & ramah dibaca)
 COSRX_SKU_COLORS = [COSRX_CYAN, COSRX_YELLOW_CHART]
 ASPECT_COLOR_MAP = {
     "effectiveness": COSRX_CYAN,
@@ -57,8 +56,15 @@ ASPECT_COLOR_MAP = {
     "value_for_money": "#B45309",
 }
 
+ASPECT_LABELS = {
+    "effectiveness": "Efektivitas",
+    "packaging": "Kemasan",
+    "texture": "Tekstur",
+    "value_for_money": "Harga / Nilai",
+}
+
 st.set_page_config(
-    page_title="COSRX Feedback Pulse",
+    page_title="Monitoring Ulasan COSRX",
     page_icon="🧴",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -70,7 +76,6 @@ def inject_cosrx_styles() -> None:
     st.markdown(
         f"""
         <style>
-            /* ── Canvas & Layout Margin ── */
             .stApp {{
                 background-color: {COSRX_BG};
                 color: {COSRX_BLACK};
@@ -90,7 +95,7 @@ def inject_cosrx_styles() -> None:
                 padding-top: 1.25rem;
             }}
 
-            /* ── Anti-Merah Bawaan Streamlit pada Widget Interaktif ── */
+            /* ── Widget Accent: COSRX Cyan (tanpa merah bawaan) ── */
             button[kind="primary"] {{
                 background-color: {COSRX_CYAN} !important;
                 border-color: {COSRX_CYAN} !important;
@@ -121,11 +126,7 @@ def inject_cosrx_styles() -> None:
                 margin-bottom: 0.9rem;
                 box-shadow: 0 1px 3px rgba(18, 22, 26, 0.04);
             }}
-            div[data-baseweb="tab-highlight"] {{
-                display: none !important;
-                height: 0 !important;
-                background: transparent !important;
-            }}
+            div[data-baseweb="tab-highlight"],
             div[data-baseweb="tab-border"] {{
                 display: none !important;
                 height: 0 !important;
@@ -138,7 +139,6 @@ def inject_cosrx_styles() -> None:
                 border-radius: 9px;
                 padding: 0.5rem 1.15rem;
                 border: none !important;
-                border-bottom: none !important;
                 background-color: transparent;
                 transition: all 0.15s ease;
             }}
@@ -151,19 +151,18 @@ def inject_cosrx_styles() -> None:
                 color: {COSRX_BLACK} !important;
                 font-weight: 700 !important;
                 border: none !important;
-                border-bottom: none !important;
                 box-shadow: 0 2px 6px rgba(0, 178, 226, 0.25);
             }}
 
-            /* ── Hero Banner: Dominan Putih, Aksen Biru & Kuning Setara ── */
+            /* ── Hero Banner ── */
             .hero-banner {{
                 background: linear-gradient(95deg, {COSRX_WHITE} 58%, {COSRX_ICE} 79%, {COSRX_CREAM} 100%);
                 border: 1px solid {COSRX_BORDER};
                 border-top: 4px solid {COSRX_CYAN};
                 border-bottom: 4px solid {COSRX_YELLOW};
                 border-radius: 14px;
-                padding: 1.35rem 1.6rem;
-                margin-bottom: 1.15rem;
+                padding: 1.25rem 1.55rem;
+                margin-bottom: 1.1rem;
                 box-shadow: 0 2px 8px rgba(18, 22, 26, 0.05);
             }}
             .hero-badge {{
@@ -174,21 +173,21 @@ def inject_cosrx_styles() -> None:
                 font-weight: 800;
                 letter-spacing: 0.04em;
                 text-transform: uppercase;
-                padding: 0.22rem 0.7rem;
+                padding: 0.2rem 0.65rem;
                 border-radius: 999px;
-                margin-bottom: 0.45rem;
+                margin-bottom: 0.4rem;
             }}
             .hero-title {{
-                font-size: 1.95rem;
+                font-size: 1.9rem;
                 font-weight: 800;
                 color: {COSRX_BLACK};
                 margin: 0;
                 line-height: 1.2;
             }}
             .hero-subtitle {{
-                font-size: 0.96rem;
+                font-size: 0.95rem;
                 color: {COSRX_MUTED};
-                margin-top: 0.35rem;
+                margin-top: 0.3rem;
                 margin-bottom: 0;
             }}
 
@@ -199,23 +198,23 @@ def inject_cosrx_styles() -> None:
                 border-left: 4px solid {COSRX_YELLOW};
                 border-right: 4px solid {COSRX_CYAN};
                 border-radius: 10px;
-                padding: 0.9rem 1.2rem;
-                margin-bottom: 1.2rem;
+                padding: 0.95rem 1.2rem;
+                margin-bottom: 1.15rem;
                 font-size: 0.93rem;
                 color: {COSRX_BLACK};
-                line-height: 1.5;
+                line-height: 1.55;
             }}
             .tab-intro span {{
                 color: {COSRX_MUTED};
             }}
 
-            /* ── KPI Cards: Putih dengan Aksen Biru & Kuning Selang-Seling ── */
+            /* ── KPI Cards ── */
             div[data-testid="stMetric"] {{
                 background-color: {COSRX_WHITE};
                 border: 1px solid {COSRX_BORDER};
                 border-top: 4px solid {COSRX_CYAN};
                 border-radius: 12px;
-                padding: 0.95rem 1.1rem;
+                padding: 0.9rem 1.05rem;
                 box-shadow: 0 2px 6px rgba(18, 22, 26, 0.04);
             }}
             div[data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(even) div[data-testid="stMetric"] {{
@@ -231,17 +230,20 @@ def inject_cosrx_styles() -> None:
                 font-weight: 800;
             }}
 
-            /* ── Wrapper Kartu Grafik Plotly ── */
+            /* ── Plotly Container ── */
             div[data-testid="stPlotlyChart"] {{
                 background-color: {COSRX_WHITE};
                 border: 1px solid {COSRX_BORDER};
                 border-radius: 12px;
-                padding: 0.5rem 0.65rem 0.25rem 0.65rem;
+                padding: 0;
+                overflow: hidden;
+                box-sizing: border-box;
+                width: 100%;
                 box-shadow: 0 2px 6px rgba(18, 22, 26, 0.04);
                 margin-bottom: 0.75rem;
             }}
 
-            /* ── Priority Cards ── */
+            /* ── Cards ── */
             .priority-card {{
                 background-color: {COSRX_WHITE};
                 border: 1px solid {COSRX_BORDER};
@@ -274,16 +276,42 @@ def inject_cosrx_styles() -> None:
                 background-color: {COSRX_CREAM};
                 border-color: #F3D966;
             }}
+            .pred-card {{
+                background-color: {COSRX_WHITE};
+                border: 1px solid {COSRX_BORDER};
+                border-top: 4px solid {COSRX_CYAN};
+                border-radius: 12px;
+                padding: 0.9rem 1rem;
+                text-align: center;
+                box-shadow: 0 2px 6px rgba(18, 22, 26, 0.04);
+            }}
+            .pred-card-warn {{
+                background-color: {STATUS_WARN_BG};
+                border-color: {STATUS_WARN_BORDER};
+                border-top: 4px solid {STATUS_WARN_BORDER};
+            }}
+            .pred-aspect {{
+                font-size: 0.85rem;
+                font-weight: 600;
+                color: {COSRX_MUTED};
+                margin-bottom: 0.35rem;
+            }}
+            .pred-label {{
+                font-size: 1.05rem;
+                font-weight: 800;
+                color: {COSRX_BLACK};
+            }}
 
-            /* ── Alert Strip ── */
+            /* ── Alert Banner ── */
             .alert-strip {{
                 border-radius: 10px;
-                padding: 0.9rem 1.15rem;
+                padding: 0.95rem 1.2rem;
                 margin: 0.75rem 0 1rem 0;
                 border: 1px solid #B6E7F5;
                 background-color: {COSRX_ICE};
                 color: {COSRX_BLACK};
-                font-size: 0.92rem;
+                font-size: 0.95rem;
+                line-height: 1.5;
             }}
             .alert-strip-warn {{
                 background-color: {STATUS_WARN_BG};
@@ -294,7 +322,48 @@ def inject_cosrx_styles() -> None:
                 border-color: {STATUS_DANGER_BORDER};
             }}
 
-            /* ── Sidebar Card ── */
+            /* ── Wrapped Review Table (kalimat panjang tampil utuh) ── */
+            .wrap-table-container {{
+                width: 100%;
+                overflow-x: auto;
+                background-color: {COSRX_WHITE};
+                border: 1px solid {COSRX_BORDER};
+                border-radius: 10px;
+                box-shadow: 0 2px 6px rgba(18, 22, 26, 0.04);
+                margin-bottom: 1rem;
+            }}
+            table.wrap-table {{
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 0.88rem;
+                color: {COSRX_BLACK};
+            }}
+            table.wrap-table thead th {{
+                background-color: {COSRX_ICE};
+                color: {COSRX_BLACK};
+                font-weight: 700;
+                text-align: left;
+                padding: 0.7rem 0.85rem;
+                border-bottom: 2px solid {COSRX_CYAN};
+                white-space: nowrap;
+            }}
+            table.wrap-table tbody td {{
+                padding: 0.75rem 0.85rem;
+                border-bottom: 1px solid {COSRX_BORDER};
+                vertical-align: top;
+                white-space: normal;
+                word-wrap: break-word;
+                overflow-wrap: anywhere;
+                line-height: 1.55;
+            }}
+            table.wrap-table tbody tr:nth-child(even) {{
+                background-color: #FAFCFD;
+            }}
+            table.wrap-table tbody tr:last-child td {{
+                border-bottom: none;
+            }}
+
+            /* ── Sidebar & Info Boxes ── */
             .sidebar-brand {{
                 background: linear-gradient(135deg, {COSRX_ICE} 0%, {COSRX_CREAM} 100%);
                 border: 1px solid {COSRX_BORDER};
@@ -304,17 +373,15 @@ def inject_cosrx_styles() -> None:
                 border-radius: 10px;
                 margin-bottom: 1rem;
             }}
-            .model-card {{
+            .rule-box {{
                 background-color: {COSRX_WHITE};
                 border: 1px solid {COSRX_BORDER};
-                border-left: 3px solid {COSRX_CYAN};
-                border-radius: 8px;
-                padding: 0.45rem 0.65rem;
-                margin-bottom: 0.45rem;
-                font-size: 0.78rem;
-            }}
-            .model-card-alt {{
-                border-left-color: {COSRX_YELLOW};
+                border-left: 4px solid {COSRX_CYAN};
+                border-radius: 10px;
+                padding: 0.8rem 1rem;
+                margin-bottom: 0.75rem;
+                font-size: 0.9rem;
+                color: {COSRX_BLACK};
             }}
         </style>
         """,
@@ -323,7 +390,7 @@ def inject_cosrx_styles() -> None:
 
 
 def style_plotly_fig(fig, y_title: str = "", x_title: str = ""):
-    """Apply clean COSRX styling with generous margins so axis labels never clip."""
+    """Apply clean COSRX styling with generous margins so labels never clip."""
     fig.update_layout(
         plot_bgcolor=COSRX_WHITE,
         paper_bgcolor=COSRX_WHITE,
@@ -363,6 +430,53 @@ def style_plotly_fig(fig, y_title: str = "", x_title: str = ""):
     return fig
 
 
+def render_wrapped_table(df: pd.DataFrame, wide_cols: set[str] | None = None) -> None:
+    """Render DataFrame as an HTML table so long review text wraps completely across lines."""
+    if df.empty:
+        return
+    wide_cols = wide_cols or set()
+    headers = "".join(f"<th>{html.escape(str(col))}</th>" for col in df.columns)
+    rows_html = []
+    for _, row in df.iterrows():
+        cells = []
+        for col in df.columns:
+            val = "" if pd.isna(row[col]) else str(row[col])
+            style_attr = ' style="min-width: 340px;"' if col in wide_cols else ""
+            cells.append(f"<td{style_attr}>{html.escape(val)}</td>")
+        rows_html.append(f"<tr>{''.join(cells)}</tr>")
+
+    table_html = (
+        '<div class="wrap-table-container">'
+        f'<table class="wrap-table"><thead><tr>{headers}</tr></thead>'
+        f"<tbody>{''.join(rows_html)}</tbody></table></div>"
+    )
+    st.markdown(table_html, unsafe_allow_html=True)
+
+
+def _extract_aspect_prediction(row: pd.Series, aspect_key: str) -> str:
+    """Safely read predicted label for an aspect regardless of exact column suffix."""
+    candidates = [
+        aspect_key,
+        f"{aspect_key}_label",
+        f"{aspect_key}_pred",
+        f"pred_{aspect_key}",
+    ]
+    col_name = next((c for c in candidates if c in row.index), None)
+    if col_name is None:
+        col_name = next(
+            (c for c in row.index if aspect_key in str(c) and "prob" not in str(c).lower()),
+            None,
+        )
+    if col_name is None:
+        return "-"
+    val = str(row[col_name]).strip()
+    if "perlu" in val.lower() or "neg" in val.lower() or val == "1":
+        return "Perlu Perhatian"
+    if "positif" in val.lower() or "pos" in val.lower() or val == "0":
+        return "Positif"
+    return val
+
+
 @st.cache_data
 def load_reviews_data() -> pd.DataFrame:
     """Load cleaned COSRX reviews dataset."""
@@ -391,78 +505,44 @@ def get_metrics() -> dict:
     return load_metrics(MODELS_DIR)
 
 
-def render_sidebar(df: pd.DataFrame, metrics: dict) -> dict:
-    """Render sidebar filters and dynamic model evaluation summary."""
+def render_sidebar(df: pd.DataFrame) -> dict:
+    """Render concise sidebar filters."""
     st.sidebar.markdown(
         f"""
         <div class="sidebar-brand">
             <div style="font-weight:800;font-size:1.05rem;color:{COSRX_BLACK};">
-                🧴 COSRX Feedback Pulse
+                🧴 Monitoring Ulasan COSRX
             </div>
             <div style="font-size:0.8rem;color:{COSRX_MUTED};margin-top:0.2rem;">
-                Pemantau Kelemahan Produk Berbasis Ulasan Konsumen
+                Pemantau Kualitas Produk dari Ulasan Pelanggan
             </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    st.sidebar.markdown("**Filter Analisis**")
+    st.sidebar.markdown("**Filter Data**")
     st.sidebar.caption(
-        "Filter ini langsung berlaku pada **Tab 1 (Weakness Matrix)** dan pemilihan produk di **Tab 2**."
+        "Pilihan ini langsung mengatur data pada **Tab 1 (Performa Produk)** dan pemilihan produk di **Tab 2 (Pantau Lonjakan)**."
     )
 
     product_options = {"Semua Produk": None}
     for pid, pname in sorted(SHORT_PRODUCT_MAP.items()):
         product_options[pname] = pid
 
-    selected_prod_label = st.sidebar.selectbox(
-        "Pilih Produk (SKU)",
-        list(product_options.keys()),
-        help="Bandingkan kedua produk sekaligus atau fokus ke satu SKU tertentu.",
-    )
+    selected_prod_label = st.sidebar.selectbox("Pilih Produk", list(product_options.keys()))
     selected_pid = product_options[selected_prod_label]
 
     skin_options = ["Semua"] + sorted(df["primary_skin_type"].dropna().unique().tolist())
-    selected_skin = st.sidebar.selectbox(
-        "Tipe Kulit Utama",
-        skin_options,
-        help="Tipe kulit dominan yang tercantum pada profil pengulas.",
-    )
+    selected_skin = st.sidebar.selectbox("Tipe Kulit", skin_options)
 
     dur_options = ["Semua"] + [d for d in DURATION_ORDER if d in df["duration_of_used"].dropna().unique()]
-    selected_dur = st.sidebar.selectbox(
-        "Lama Pemakaian",
-        dur_options,
-        help="Berguna untuk membedakan reaksi awal (<1 minggu) vs masalah jangka panjang.",
-    )
+    selected_dur = st.sidebar.selectbox("Lama Pemakaian", dur_options)
 
     st.sidebar.divider()
-    st.sidebar.markdown("**Ringkasan Model ABSA**")
     st.sidebar.caption(
-        "Model klasifikasi biner mendeteksi ulasan **≤3 bintang** (*Perlu Perhatian*) "
-        "vs **≥4 bintang** (*Positif*)."
+        "Sumber data: ulasan konsumen Sociolla (2018–2023) untuk 2 produk unggulan COSRX."
     )
-    aspects_metrics = metrics.get("aspects", {})
-    if aspects_metrics:
-        for idx, (asp, m) in enumerate(aspects_metrics.items()):
-            alt_cls = "model-card model-card-alt" if idx % 2 == 1 else "model-card"
-            st.sidebar.markdown(
-                f"""
-                <div class="{alt_cls}">
-                    <strong style="color:{COSRX_BLACK};">{asp}</strong><br/>
-                    <span style="color:{COSRX_MUTED};">
-                        F1: <b>{m.get('macro_f1', 0):.3f}</b> ·
-                        Recall: <b>{m.get('attention_recall', 0):.3f}</b> ·
-                        PR-AUC: <b>{m.get('pr_auc', 0):.3f}</b>
-                    </span>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-        st.sidebar.caption("Detail arti metrik ada di **Tab 3 → Panduan Metrik**.")
-    else:
-        st.sidebar.info("Metrik model belum tersedia di `models/metrics.json`.")
 
     return {
         "product_id": selected_pid,
@@ -477,18 +557,18 @@ def render_tab_weakness_matrix(
     phrases_df: pd.DataFrame,
     filters: dict,
 ) -> None:
-    """Tab 1: Weakness Matrix, demographic breakdown, hidden complaints, & priority cards."""
-    st.subheader("Weakness Matrix — Peta Kekuatan & Kelemahan Produk")
+    """Tab 1: Executive overview of product strengths, weaknesses, hidden complaints, & priority actions."""
+    st.subheader("Performa & Kelemahan Produk")
     st.markdown(
         """
         <div class="tab-intro">
-            <strong>Apa yang ditampilkan di tab ini?</strong><br/>
+            <strong>Kegunaan tab ini:</strong><br/>
             <span>
-                Perbandingan performa <strong>Advanced Snail 92</strong> dan <strong>Aloe Soothing Sun Cream</strong>
-                pada 4 aspek penilaian resmi Sociolla (<em>effectiveness</em>, <em>packaging</em>, <em>texture</em>,
-                dan <em>value_for_money</em>), termasuk ulasan positif yang diam-diam menyelipkan keluhan
-                (<em>hidden complaints</em>). Gunakan filter di sidebar kiri untuk melihat pola pada tipe kulit
-                atau durasi pemakaian tertentu.
+                Membantu melihat kelebihan dan kelemahan <strong>Advanced Snail 92</strong> serta
+                <strong>Aloe Soothing Sun Cream</strong> pada 4 aspek penilaian pelanggan
+                (<em>Efektivitas</em>, <em>Kemasan</em>, <em>Tekstur</em>, dan <em>Harga / Nilai</em>).
+                Di sini juga terlihat keluhan tersembunyi di balik ulasan bintang tinggi sehingga tim produk
+                bisa memprioritaskan perbaikan yang paling berdampak bagi pembeli.
             </span>
         </div>
         """,
@@ -504,44 +584,35 @@ def render_tab_weakness_matrix(
         filtered = filtered[filtered["duration_of_used"] == filters["duration"]]
 
     if filtered.empty:
-        st.warning("Tidak ada data untuk kombinasi filter ini. Coba ubah pilihan tipe kulit atau lama pemakaian.")
+        st.warning("Tidak ada ulasan untuk kombinasi filter ini. Coba pilih opsi lain di sidebar.")
         return
 
     k1, k2, k3, k4 = st.columns(4, gap="medium")
-    k1.metric(
-        "Total Ulasan",
-        f"{len(filtered):,}",
-        help="Jumlah ulasan bersih yang sesuai dengan filter sidebar saat ini.",
-    )
-    k2.metric(
-        "Rata-Rata Bintang",
-        f"{filtered['star_avg'].mean():.2f} / 5",
-        help="Rata-rata skor dari 4 aspek penilaian (mengabaikan nilai kosong).",
-    )
-    k3.metric(
-        "Rekomendasi (Yes)",
-        f"{(filtered['is_recommended'] == 'yes').mean() * 100:.1f}%",
-        help="Persentase pengguna yang menyatakan bersedia merekomendasikan produk ini.",
-    )
+    k1.metric("Total Ulasan", f"{len(filtered):,}")
+    k2.metric("Rata-Rata Rating", f"{filtered['star_avg'].mean():.2f} / 5")
+    k3.metric("Merekomendasikan", f"{(filtered['is_recommended'] == 'yes').mean() * 100:.1f}%")
     hc_summary, hc_df = extract_hidden_complaints(filtered)
     hc_total = int(hc_summary["hidden_complaints"].sum()) if not hc_summary.empty else 0
     k4.metric(
         "Hidden Complaints",
         f"{hc_total:,}",
-        help="Ulasan positif ketat (≥4 bintang & recommended) yang tetap memuat kata masalah skincare nyata.",
+        help="Jumlah ulasan positif (≥4 bintang & merekomendasikan) yang tetap menyelipkan keluhan nyata.",
     )
 
     st.markdown("")
     matrix_df = build_weakness_matrix(filtered)
+    matrix_plot = matrix_df.copy()
+    matrix_plot["aspect_label"] = matrix_plot["aspect"].map(ASPECT_LABELS).fillna(matrix_plot["aspect"])
+
     col1, col2 = st.columns(2, gap="large")
     with col1:
         fig_mean = px.bar(
-            matrix_df,
-            x="aspect",
+            matrix_plot,
+            x="aspect_label",
             y="mean_star",
             color="product_short",
             barmode="group",
-            title="Rata-Rata Skor Bintang per Aspek (Makin Tinggi Makin Baik)",
+            title="Rata-Rata Skor per Aspek (Makin Tinggi Makin Baik)",
             range_y=[3.8, 5.05],
             color_discrete_sequence=COSRX_SKU_COLORS,
             text_auto=".2f",
@@ -552,19 +623,19 @@ def render_tab_weakness_matrix(
             cliponaxis=False,
         )
         st.plotly_chart(
-            style_plotly_fig(fig_mean, y_title="Skor Rata-Rata", x_title="Aspek Penilaian"),
+            style_plotly_fig(fig_mean, y_title="Skor Rata-Rata", x_title="Aspek"),
             use_container_width=True,
         )
 
     with col2:
-        max_pct = float(matrix_df["pct_le_2"].max()) if not matrix_df.empty else 2.5
+        max_pct = float(matrix_plot["pct_le_2"].max()) if not matrix_plot.empty else 2.5
         fig_pct = px.bar(
-            matrix_df,
-            x="aspect",
+            matrix_plot,
+            x="aspect_label",
             y="pct_le_2",
             color="product_short",
             barmode="group",
-            title="Proporsi Ulasan ≤ 2 Bintang per Aspek (Makin Tinggi Makin Kritis)",
+            title="Persentase Ulasan Kecewa ≤2 Bintang (Makin Tinggi Makin Perlu Dicek)",
             range_y=[0, max(2.5, max_pct * 1.25)],
             color_discrete_sequence=COSRX_SKU_COLORS,
             text_auto=".2f",
@@ -575,61 +646,33 @@ def render_tab_weakness_matrix(
             cliponaxis=False,
         )
         st.plotly_chart(
-            style_plotly_fig(fig_pct, y_title="% Ulasan ≤ 2 Bintang", x_title="Aspek Penilaian"),
+            style_plotly_fig(fig_pct, y_title="% Ulasan ≤2 Bintang", x_title="Aspek"),
             use_container_width=True,
         )
-
-    with st.expander("Lihat Tabel Angka Lengkap Weakness Matrix"):
-        st.caption(
-            "Tabel ini merangkum rata-rata skor (`mean_star`), jumlah & persentase ulasan bintang rendah (`<=2`), "
-            "serta total sampel pada tiap kombinasi produk dan aspek."
-        )
-        st.dataframe(matrix_df, use_container_width=True, hide_index=True)
-
-    st.divider()
-    st.markdown("### Breakdown Berdasarkan Profil Pengguna")
-    st.caption(
-        "Membantu tim produk mengetahui apakah kelemahan tertentu lebih terasa pada tipe kulit tertentu "
-        "atau baru muncul setelah pemakaian jangka panjang."
-    )
-    c1, c2 = st.columns(2, gap="large")
-    with c1:
-        st.markdown("**Per Tipe Kulit Utama**")
-        st.dataframe(breakdown_by_skin_type(filtered), use_container_width=True, hide_index=True)
-    with c2:
-        st.markdown("**Per Lama Pemakaian**")
-        st.dataframe(breakdown_by_duration(filtered), use_container_width=True, hide_index=True)
 
     st.divider()
     st.markdown("### Hidden Complaints (Keluhan Tersembunyi di Ulasan Positif)")
     st.caption(
-        "Rata-rata rating tinggi sering menutupi masukan perbaikan kecil dari pembeli setia. "
-        "Kriteria deteksi di bawah memakai **3 syarat ketat** agar hasilnya akurat."
+        "Ulasan berbintang tinggi sering tetap menyimpan masukan perbaikan penting dari pembeli setia. "
+        "Bagian ini menampilkan ulasan yang memberi **≥4 bintang di semua aspek dan merekomendasikan produk**, "
+        "tetapi tetap menyebut keluhan nyata (bukan kalimat positif seperti *\"tidak lengket\"*)."
     )
-    with st.expander("Bagaimana cara sistem menyaring Hidden Complaints?"):
-        st.markdown(
-            """
-1. **Ulasan positif ketat:** Semua aspek bernilai **≥ 4 bintang** dan `is_recommended = yes`.
-2. **Sinyal kontras + masalah nyata:** Mengandung kata pembanding (*tapi, minus, sayang, agak, kurang*)
-   yang diikuti kata keluhan skincare konkret (*lengket, berminyak, white cast, mahal, jar, higienis*, dll.).
-3. **Negation guard:** Menyaring kalimat penyangkalan positif (seperti *"tidak lengket"* atau *"ga bikin breakout"*)
-   agar tidak salah dihitung sebagai keluhan.
-            """
-        )
     st.dataframe(hc_summary, use_container_width=True, hide_index=True)
     if not hc_df.empty:
-        with st.expander("Lihat 10 Contoh Ulasan Hidden Complaints"):
-            sample_hc = hc_df[["product_name", "primary_skin_type", "is_repurchase", "details"]].head(10)
-            st.dataframe(sample_hc, use_container_width=True, hide_index=True)
+        with st.expander("Lihat Contoh Ulasan Hidden Complaints (Teks Lengkap)"):
+            sample_hc = hc_df[["product_name", "primary_skin_type", "is_repurchase", "details"]].head(8).copy()
+            sample_hc.columns = ["Produk", "Tipe Kulit", "Beli Ulang", "Isi Ulasan"]
+            render_wrapped_table(sample_hc, wide_cols={"Isi Ulasan"})
 
     st.divider()
-    st.markdown("### Kartu Rekomendasi Prioritas")
+    st.markdown("### Prioritas Perbaikan Utama")
     st.caption(
-        "Ringkasan otomatis aspek yang paling mendesak diperbaiki beserta frasa keluhan yang paling sering muncul."
+        "Ringkasan aspek dengan skor paling rendah dan keluhan yang paling sering disebut pada masing-masing produk."
     )
     recs = generate_priority_recommendations(filtered, phrases_df)
     rec_cols = st.columns(max(1, len(recs)), gap="large")
     for col_ui, rec in zip(rec_cols, recs):
+        aspect_id = ASPECT_LABELS.get(rec["weakest_aspect"], rec["weakest_aspect"])
         if rec["top_complaint_phrases"]:
             phrases_html = "".join(
                 f'<span class="priority-pill {"priority-pill-yellow" if i % 2 == 1 else ""}">{p}</span>'
@@ -642,14 +685,14 @@ def render_tab_weakness_matrix(
                 f"""
                 <div class="priority-card">
                     <h4>🧴 {rec['product_short']}</h4>
-                    <div style="font-size:0.9rem;color:{COSRX_BLACK};line-height:1.6;">
-                        <strong>Aspek terlemah:</strong> <code>{rec['weakest_aspect']}</code>
-                        (skor <b>{rec['weakest_mean_star']:.2f}</b> · <b>{rec['weakest_pct_le_2']:.2f}%</b> ≤2 bintang)<br/>
-                        <strong>Hidden complaints:</strong> <b>{rec['hidden_complaint_pct']:.2f}%</b> dari ulasan positif ketat
+                    <div style="font-size:0.92rem;color:{COSRX_BLACK};line-height:1.6;">
+                        <strong>Aspek paling perlu perhatian:</strong> {aspect_id}
+                        (skor <b>{rec['weakest_mean_star']:.2f}</b> · <b>{rec['weakest_pct_le_2']:.2f}%</b> ulasan ≤2 bintang)<br/>
+                        <strong>Hidden complaints:</strong> <b>{rec['hidden_complaint_pct']:.2f}%</b> pelanggan setia memberi catatan
                     </div>
                     <div style="margin-top:0.65rem;">
-                        <div style="font-size:0.78rem;color:{COSRX_MUTED};font-weight:600;">
-                            Frasa keluhan dominan:
+                        <div style="font-size:0.8rem;color:{COSRX_MUTED};font-weight:600;">
+                            Keluhan yang paling sering disebut:
                         </div>
                         {phrases_html}
                     </div>
@@ -658,19 +701,28 @@ def render_tab_weakness_matrix(
                 unsafe_allow_html=True,
             )
 
+    with st.expander("Lihat Rincian Berdasarkan Tipe Kulit & Lama Pemakaian"):
+        c1, c2 = st.columns(2, gap="large")
+        with c1:
+            st.markdown("**Berdasarkan Tipe Kulit Utama**")
+            st.dataframe(breakdown_by_skin_type(filtered), use_container_width=True, hide_index=True)
+        with c2:
+            st.markdown("**Berdasarkan Lama Pemakaian**")
+            st.dataframe(breakdown_by_duration(filtered), use_container_width=True, hide_index=True)
+
 
 def render_tab_live_replay(df: pd.DataFrame, filters: dict) -> None:
-    """Tab 2: Live Replay Monitor with @st.fragment streaming simulation & Issue Spike Alert."""
-    st.subheader("Live Replay Monitor & Issue Spike Alert")
+    """Tab 2: Replay monitor with tick selector, reading guide, and full-text evidence table."""
+    st.subheader("Pantau Lonjakan Keluhan (Live Replay Monitor)")
     st.markdown(
         """
         <div class="tab-intro">
-            <strong>Apa yang ditampilkan di tab ini?</strong><br/>
+            <strong>Kegunaan tab ini:</strong><br/>
             <span>
-                Simulasi pemantauan ulasan masuk secara kronologis (berdasarkan tanggal <code>created_at</code>)
-                untuk mendeteksi <strong>lonjakan keluhan tidak wajar</strong> (<em>issue spike</em>).
-                Aktifkan toggle streaming agar grafik dan status peringatan diperbarui otomatis setiap 2 detik
-                tanpa memuat ulang seluruh halaman.
+                Mensimulasikan pemantauan ulasan pelanggan yang masuk dari waktu ke waktu secara berurutan.
+                Dengan tab ini, tim bisa langsung mengetahui <strong>kapan sebuah keluhan mulai melonjak tidak wajar</strong>
+                (misalnya keluhan kemasan atau tekstur naik drastis pada bulan tertentu) serta membaca langsung
+                isi ulasan asli yang memicu peringatan tersebut.
             </span>
         </div>
         """,
@@ -682,43 +734,42 @@ def render_tab_live_replay(df: pd.DataFrame, filters: dict) -> None:
     prod_label = SHORT_PRODUCT_MAP.get(pid, str(pid))
 
     if prod_df.empty:
-        st.warning("Data ulasan tidak tersedia untuk produk ini.")
+        st.warning("Data ulasan belum tersedia untuk produk ini.")
         return
 
     if filters["product_id"] is None:
-        st.caption(
-            f"Filter produk sedang di **Semua Produk**, sehingga replay menampilkan **{prod_label}** terlebih dahulu. "
-            "Pilih SKU di sidebar untuk mengganti."
-        )
+        st.caption(f"Menampilkan **{prod_label}**. Pilih produk lain di sidebar kiri jika ingin mengganti.")
 
-    c_ctrl1, c_ctrl2, c_ctrl3 = st.columns([2, 1, 1], gap="medium")
+    c_ctrl1, c_ctrl2, c_ctrl3 = st.columns([2, 1.1, 1], gap="medium")
     with c_ctrl1:
         is_streaming = st.toggle(
-            "Aktifkan Simulasi Streaming Otomatis",
+            "Putar Simulasi Otomatis",
             value=False,
-            help="Menggunakan Streamlit @st.fragment sehingga hanya panel grafik & alert ini yang diperbarui tiap 2 detik.",
+            help="Jika aktif, ulasan baru akan ditambahkan otomatis setiap 2 detik untuk mensimulasikan aliran data nyata.",
         )
     with c_ctrl2:
         step_size = st.selectbox(
             "Ulasan per tick",
             [100, 250, 500],
             index=1,
-            help="Jumlah ulasan baru yang ditambahkan setiap siklus pembaruan streaming.",
+            help="Banyaknya ulasan tambahan yang diproses setiap 2 detik saat simulasi berjalan otomatis.",
         )
     with c_ctrl3:
         st.write("")
-        if st.button("Reset Replay", use_container_width=True):
+        if st.button("Ulangi dari Awal", use_container_width=True):
             st.session_state[f"replay_idx_{pid}"] = min(600, len(prod_df))
 
-    with st.expander("Bagaimana status Aman / Waspada / Lonjakan dihitung?"):
+    with st.expander("Cara Membaca Status Peringatan & Grafik"):
         st.markdown(
             """
-Sistem menghitung **rasio keluhan bulanan** untuk setiap aspek lalu membandingkannya dengan
-*rolling baseline* **6 bulan sebelumnya**:
-- **🟢 Aman:** Rasio keluhan masih dalam batas normal historis.
-- **🟡 Waspada:** Rasio keluhan mulai meningkat signifikan di atas rata-rata normal.
-- **🔴 Lonjakan:** Rasio keluhan melonjak tajam melewati ambang *spike* (*rolling threshold / z-score*)
-  sehingga tim produk perlu segera meninjau ulasan bukti di bawah.
+Setiap bulan, sistem membandingkan **persentase keluhan** dengan rata-rata **6 bulan sebelumnya**:
+- **🟢 Aman:** Tingkat keluhan masih normal dan stabil dibanding bulan-bulan sebelumnya.
+- **🟡 Waspada:** Keluhan mulai naik cukup terasa. Sebaiknya pantau ulasan terbaru pada aspek yang ditandai.
+- **🔴 Lonjakan:** Keluhan melonjak tajam di atas batas normal. Perlu segera cek tabel ulasan bukti di bawah untuk mengetahui akar masalahnya.
+
+**Cara membaca grafik:**
+- Sumbu mendatar menunjukkan **bulan** dan sumbu tegak menunjukkan **persentase ulasan bermasalah** pada tiap aspek.
+- Semakin tinggi garis suatu aspek, semakin besar porsi pelanggan yang merasa kurang puas pada bulan tersebut.
             """
         )
 
@@ -737,13 +788,13 @@ Sistem menghitung **rasio keluhan bulanan** untuk setiap aspek lalu membandingka
             st.session_state[state_key] = next_idx
 
         current_n = st.slider(
-            f"Jumlah ulasan terproses — {prod_label}",
+            f"Jumlah ulasan yang sudah masuk ({prod_label})",
             min_value=min(200, len(prod_df)),
             max_value=len(prod_df),
             value=min(st.session_state[state_key], len(prod_df)),
             step=50,
             key=f"slider_{pid}",
-            help="Geser manual untuk melompat ke periode historis tertentu.",
+            help="Geser manual ke kiri/kanan untuk melihat kondisi keluhan pada periode waktu tertentu.",
         )
         st.session_state[state_key] = current_n
 
@@ -752,69 +803,74 @@ Sistem menghitung **rasio keluhan bulanan** untuk setiap aspek lalu membandingka
         alert = evaluate_spike_alert(replay_slice, product_id=pid, freq="M")
 
         status_text = str(alert["status"])
+        trigger_id = ASPECT_LABELS.get(str(alert["trigger_aspect"]), str(alert["trigger_aspect"]))
+        ratio_pct = f"{alert['complaint_ratio'] * 100:.1f}%"
+
         strip_cls = "alert-strip"
-        strip_note = "Rasio keluhan masih stabil dibanding pola 6 bulan sebelumnya."
+        advice = "Tingkat keluhan masih dalam batas wajar dibanding 6 bulan sebelumnya."
         if "Lonjakan" in status_text or "Spike" in status_text:
             strip_cls = "alert-strip alert-strip-spike"
-            strip_note = "Perlu investigasi segera: keluhan melampaui batas normal historis pada periode terbaru."
+            advice = f"Perlu segera dicek: keluhan pada aspek <strong>{trigger_id}</strong> melonjak tajam ({ratio_pct})."
         elif "Waspada" in status_text or "Warning" in status_text:
             strip_cls = "alert-strip alert-strip-warn"
-            strip_note = "Tren keluhan mulai naik — pantau ulasan terbaru pada aspek pemicu di bawah."
+            advice = f"Mulai naik: pantau ulasan terbaru pada aspek <strong>{trigger_id}</strong> ({ratio_pct})."
 
         st.markdown(
-            f'<div class="{strip_cls}"><strong>Status Terkini: {status_text}</strong> — {strip_note}</div>',
+            f"""
+            <div class="{strip_cls}">
+                <strong>{status_text}</strong>  ·  Periode: <strong>{alert['period']}</strong>
+                 ·  Fokus Aspek: <strong>{trigger_id}</strong>
+                 ·  Rasio Keluhan: <strong>{ratio_pct}</strong><br/>
+                <span style="color:{COSRX_BLACK};">{advice}</span>
+            </div>
+            """,
             unsafe_allow_html=True,
         )
 
-        m1, m2, m3, m4 = st.columns(4, gap="medium")
-        m1.metric("Status Alert", status_text)
-        m2.metric("Periode Terbaru", str(alert["period"]))
-        m3.metric("Aspek Pemicu", str(alert["trigger_aspect"]))
-        m4.metric(
-            "Rasio Keluhan",
-            f"{alert['complaint_ratio'] * 100:.2f}%",
-            help="Persentase ulasan bermasalah pada periode terbaru dibanding baseline historis.",
-        )
-
-        st.markdown("")
         if not ts_df.empty:
+            ts_plot = ts_df.copy()
+            ts_plot["aspect_label"] = ts_plot["aspect"].map(ASPECT_LABELS).fillna(ts_plot["aspect"])
+            color_map_id = {ASPECT_LABELS.get(k, k): v for k, v in ASPECT_COLOR_MAP.items()}
             fig_ts = px.line(
-                ts_df,
+                ts_plot,
                 x="period",
                 y="complaint_ratio",
-                color="aspect",
-                title=f"Tren Rasio Keluhan Bulanan — {prod_label} ({current_n:,} / {len(prod_df):,} ulasan)",
-                color_discrete_map=ASPECT_COLOR_MAP,
+                color="aspect_label",
+                title=f"Tren Persentase Keluhan Bulanan — {prod_label} ({current_n:,} / {len(prod_df):,} ulasan)",
+                color_discrete_map=color_map_id,
                 markers=True,
             )
-            fig_ts.update_yaxes(tickformat=".1%")
+            fig_ts.update_yaxes(tickformat=".0%")
             st.plotly_chart(
-                style_plotly_fig(fig_ts, y_title="Rasio Keluhan", x_title="Periode (Bulan)"),
+                style_plotly_fig(fig_ts, y_title="Persentase Keluhan", x_title="Bulan"),
                 use_container_width=True,
             )
 
         if alert["evidence_reviews"]:
-            st.markdown("**Contoh Ulasan Bukti Pemicu**")
+            st.markdown("**Contoh Ulasan yang Memicu Perhatian (Teks Lengkap)**")
             st.caption(
-                "Potongan ulasan asli pada periode yang memicu peringatan agar tim bisa langsung membaca akar masalahnya."
+                "Seluruh isi ulasan ditampilkan utuh agar tim bisa langsung memahami keluhan pelanggan tanpa ada kalimat yang terpotong."
             )
-            st.dataframe(pd.DataFrame(alert["evidence_reviews"]), use_container_width=True, hide_index=True)
+            evidence_df = pd.DataFrame(alert["evidence_reviews"]).head(6).copy()
+            wide_cols = {c for c in evidence_df.columns if "detail" in c.lower() or "review" in c.lower() or "ulasan" in c.lower()}
+            render_wrapped_table(evidence_df, wide_cols=wide_cols or {"details"})
 
     _live_monitor_fragment()
 
 
 def render_tab_review_analyzer(models: dict, metrics: dict) -> None:
-    """Tab 3: Single Review & Batch CSV ABSA Analyzer."""
-    st.subheader("Review Analyzer — Prediksi Otomatis Sentimen per Aspek")
+    """Tab 3: Clean 4-card single prediction, strict CSV import/export, and metrics summary."""
+    st.subheader("Cek Sentimen Ulasan Baru (Review Analyzer)")
     st.markdown(
         """
         <div class="tab-intro">
-            <strong>Apa yang ditampilkan di tab ini?</strong><br/>
+            <strong>Kegunaan tab ini:</strong><br/>
             <span>
-                Alat uji cepat untuk menganalisis ulasan baru (Bahasa Indonesia maupun campuran Inggris)
-                atau sekumpulan ulasan lewat file CSV. Model <em>Aspect-Based Sentiment Analysis</em> (ABSA)
-                akan menilai 4 aspek sekaligus ke dalam 2 kelas: <strong>Perlu Perhatian</strong>
-                (estimasi ≤3 bintang) atau <strong>Positif</strong> (estimasi ≥4 bintang).
+                Digunakan untuk mengecek ulasan baru (baik 1 ulasan maupun banyak ulasan sekaligus lewat CSV)
+                tanpa harus membacanya satu per satu. Sistem akan menilai 4 aspek produk —
+                <em>Efektivitas</em>, <em>Kemasan</em>, <em>Tekstur</em>, dan <em>Harga / Nilai</em> —
+                lalu memberi tanda <strong>Positif</strong> (estimasi ≥4 bintang) atau
+                <strong>Perlu Perhatian</strong> (estimasi ≤3 bintang) untuk membantu tim CS dan produk merespons lebih cepat.
             </span>
         </div>
         """,
@@ -822,72 +878,151 @@ def render_tab_review_analyzer(models: dict, metrics: dict) -> None:
     )
 
     sample_text = st.text_area(
-        "Masukkan 1 teks ulasan produk COSRX:",
-        value="Melembapkan banget tapi packaging jar kurang higienis karena tidak ada spatula dan agak mahal.",
-        height=115,
-        help="Model sudah dinormalisasi untuk istilah slang Indonesia dan istilah skincare Inggris seperti white cast, breakout, atau jar.",
+        "Tulis atau tempel 1 ulasan pelanggan:",
+        value="Melembapkan banget tapi kemasan jar kurang higienis karena tidak ada spatula dan agak mahal.",
+        height=105,
     )
 
-    if st.button("Analisis Sentimen Aspek", type="primary"):
+    if st.button("Cek Hasil Analisis", type="primary"):
         if not sample_text.strip():
             st.warning("Teks ulasan tidak boleh kosong.")
         elif not models:
-            st.error("Model ABSA belum dimuat. Jalankan `python -m src.absa` terlebih dahulu.")
+            st.error("Model belum siap digunakan.")
         else:
             preds = predict_aspects([sample_text], models)
-            st.markdown("**Hasil Prediksi per Aspek**")
-            st.dataframe(preds, use_container_width=True, hide_index=True)
+            row = preds.iloc[0]
+            st.markdown("**Ringkasan Hasil per Aspek**")
+            cards = st.columns(4, gap="medium")
+            for col_ui, (asp_key, asp_label) in zip(cards, ASPECT_LABELS.items()):
+                label = _extract_aspect_prediction(row, asp_key)
+                is_warn = label == "Perlu Perhatian"
+                cls = "pred-card pred-card-warn" if is_warn else "pred-card"
+                icon = "⚠️" if is_warn else "✅"
+                with col_ui:
+                    st.markdown(
+                        f"""
+                        <div class="{cls}">
+                            <div class="pred-aspect">{asp_label}</div>
+                            <div class="pred-label">{icon} {label}</div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+            st.caption("Hasil ini merupakan estimasi otomatis berbasis teks ulasan.")
 
     st.divider()
-    st.markdown("### Analisis Batch via Upload CSV (Opsional)")
-    st.caption(
-        "Unggah file `.csv` yang memiliki kolom bernama **`details`** berisi teks ulasan. "
-        "Demi kecepatan demo, sistem memproses maksimal **100 baris pertama**."
+    st.markdown("### Analisis Banyak Ulasan Sekaligus (Impor & Ekspor CSV)")
+    st.markdown(
+        """
+        <div class="rule-box">
+            <strong>Aturan file yang wajib dipenuhi agar tidak error:</strong>
+            <ul style="margin:0.35rem 0 0 1.2rem;padding:0;">
+                <li>Format file wajib <strong>.csv</strong>.</li>
+                <li>Harus berisi <strong>tepat 1 kolom</strong> dengan nama persis <code>details</code> (huruf kecil semua, tanpa spasi).</li>
+                <li>Maksimal <strong>100 baris</strong> ulasan per sekali proses.</li>
+            </ul>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
-    uploaded = st.file_uploader("Upload file CSV dengan kolom `details`", type=["csv"])
+
+    template_df = pd.DataFrame(
+        {
+            "details": [
+                "Teksturnya ringan dan cepat meresap, tidak bikin berminyak.",
+                "Cocok di kulit tapi harganya agak mahal dan kemasannya kurang higienis.",
+            ]
+        }
+    )
+    st.download_button(
+        label="⬇️ Download Template CSV",
+        data=template_df.to_csv(index=False).encode("utf-8"),
+        file_name="template_ulasan_cosrx.csv",
+        mime="text/csv",
+    )
+
+    uploaded = st.file_uploader("Pilih file CSV sesuai aturan di atas", type=["csv"])
     if uploaded is not None:
-        batch_df = pd.read_csv(uploaded)
-        if "details" not in batch_df.columns:
-            st.error("File CSV harus memiliki kolom `details`.")
-        elif not models:
-            st.error("Model ABSA belum tersedia.")
-        else:
-            subset = batch_df.head(100).copy()
-            batch_preds = predict_aspects(subset["details"], models)
-            combined = pd.concat([subset[["details"]].reset_index(drop=True), batch_preds], axis=1)
-            st.success(f"Berhasil menganalisis {len(combined):,} ulasan.")
-            st.dataframe(combined, use_container_width=True, hide_index=True)
+        try:
+            batch_df = pd.read_csv(uploaded)
+        except Exception as exc:
+            st.error(f"File tidak dapat dibaca sebagai CSV: {exc}")
+            return
+
+        cols = [str(c) for c in batch_df.columns]
+        if cols != ["details"]:
+            st.error(
+                f"Format kolom tidak sesuai. File wajib memiliki **tepat 1 kolom** bernama `details`, "
+                f"tetapi ditemukan kolom: `{cols}`. Silakan gunakan tombol **Download Template CSV** di atas."
+            )
+            return
+
+        clean_batch = batch_df.copy()
+        clean_batch["details"] = clean_batch["details"].fillna("").astype(str).str.strip()
+        clean_batch = clean_batch[clean_batch["details"] != ""].reset_index(drop=True)
+
+        if clean_batch.empty:
+            st.warning("File tidak memiliki teks ulasan yang terisi.")
+            return
+
+        if len(clean_batch) > 100:
+            st.warning(f"Ditemukan {len(clean_batch):,} baris. Sistem hanya memproses **100 baris pertama**.")
+            clean_batch = clean_batch.head(100).copy()
+
+        if not models:
+            st.error("Model belum siap digunakan.")
+            return
+
+        raw_preds = predict_aspects(clean_batch["details"], models)
+        export_df = pd.DataFrame({"details": clean_batch["details"]})
+        for asp_key, asp_label in ASPECT_LABELS.items():
+            export_df[asp_label] = [
+                _extract_aspect_prediction(raw_preds.iloc[i], asp_key)
+                for i in range(len(raw_preds))
+            ]
+
+        st.success(f"Selesai menganalisis **{len(export_df):,}** ulasan.")
+        render_wrapped_table(export_df, wide_cols={"details"})
+
+        st.download_button(
+            label="📥 Download Hasil Prediksi (CSV)",
+            data=export_df.to_csv(index=False).encode("utf-8"),
+            file_name="hasil_prediksi_cosrx.csv",
+            mime="text/csv",
+            type="primary",
+        )
 
     aspects_metrics = metrics.get("aspects", {})
     if aspects_metrics:
         st.divider()
-        st.markdown("### Evaluasi Performa Model (Transparan & Dinamis)")
-        st.caption("Seluruh angka di bawah dibaca langsung dari `models/metrics.json` (tanpa angka *hardcode*).")
+        st.markdown("### Ringkasan Metrik Evaluasi Model")
+        st.caption(
+            "Menunjukkan seberapa dapat diandalkannya prediksi sistem pada data uji "
+            "(dibaca langsung dari `models/metrics.json`)."
+        )
         metrics_rows = [
             {
-                "aspect": asp,
-                "macro_f1": round(m.get("macro_f1", 0), 4),
-                "attention_precision": round(m.get("attention_precision", 0), 4),
-                "attention_recall": round(m.get("attention_recall", 0), 4),
-                "attention_f2": round(m.get("attention_f2", 0), 4),
-                "pr_auc": round(m.get("pr_auc", 0), 4),
-                "n_test": m.get("n_test"),
+                "Aspek": ASPECT_LABELS.get(asp, asp),
+                "Macro F1": round(m.get("macro_f1", 0), 4),
+                "Precision (≤3)": round(m.get("attention_precision", 0), 4),
+                "Recall (≤3)": round(m.get("attention_recall", 0), 4),
+                "F2-Score": round(m.get("attention_f2", 0), 4),
+                "PR-AUC": round(m.get("pr_auc", 0), 4),
+                "Jumlah Data Uji": m.get("n_test"),
             }
             for asp, m in aspects_metrics.items()
         ]
         st.dataframe(pd.DataFrame(metrics_rows), use_container_width=True, hide_index=True)
 
-        with st.expander("Panduan Membaca Metrik Evaluasi (Untuk Non-Teknis & Teknis)"):
+        with st.expander("Panduan Singkat Membaca Metrik Evaluasi"):
             st.markdown(
                 """
-Karena mayoritas ulasan di Sociolla bernilai positif (≥4 bintang), metrik *Accuracy* biasa
-bisa menyesatkan. Karena itu sistem ini menampilkan metrik yang lebih jujur:
-- **`macro_f1`:** Keseimbangan performa model antara kelas *Positif* dan *Perlu Perhatian*.
-- **`attention_recall` (Recall kelas ≤3 bintang):** Seberapa banyak keluhan asli yang **berhasil tertangkap** model.
-- **`attention_precision`:** Dari ulasan yang ditandai *Perlu Perhatian*, berapa persen yang benar-benar keluhan asli.
-- **`attention_f2` (F2-Score):** Gabungan Precision & Recall yang memberi bobot lebih besar ke *Recall* (cocok untuk sistem peringatan dini agar keluhan jarang terlewat).
-- **`pr_auc`:** Kualitas pemisahan kelas minoritas (*Perlu Perhatian*) pada berbagai ambang probabilitas.
-- **`n_test`:** Jumlah data uji yang tidak pernah dilihat model saat pelatihan.
+- **Macro F1:** Ukuran keseimbangan ketepatan model saat menebak ulasan *Positif* maupun *Perlu Perhatian*.
+- **Recall (≤3):** Persentase ulasan bermasalah asli yang **berhasil tertangkap** oleh sistem.
+- **Precision (≤3):** Dari semua ulasan yang ditandai *Perlu Perhatian*, seberapa besar yang benar-benar berisi keluhan asli.
+- **F2-Score:** Nilai gabungan yang memberi bobot lebih besar ke *Recall* agar keluhan pelanggan tidak mudah terlewat.
+- **PR-AUC:** Gambaran kualitas pemisahan ulasan keluhan di tengah mayoritas ulasan positif.
+- **Jumlah Data Uji:** Banyaknya ulasan uji yang tidak ikut dipakai saat melatih model.
                 """
             )
 
@@ -903,24 +1038,22 @@ def main() -> None:
     st.markdown(
         """
         <div class="hero-banner">
-            <div class="hero-badge">Product Quality · NLP · ABSA</div>
-            <h1 class="hero-title">COSRX Feedback Pulse</h1>
+            <div class="hero-badge">Pemantau Kualitas Produk</div>
+            <h1 class="hero-title">Monitoring Ulasan COSRX</h1>
             <p class="hero-subtitle">
-                Dasbor pemantauan kualitas & kelemahan produk skincare COSRX berbasis
-                <strong>Aspect-Based Sentiment Analysis (ABSA)</strong> dan <strong>Spike Detection</strong>
-                dari ulasan konsumen Sociolla.
+                Ringkasan kelebihan, keluhan tersembunyi, dan tren masalah pelanggan dari ulasan produk COSRX.
             </p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    filters = render_sidebar(df, metrics)
+    filters = render_sidebar(df)
 
     tab1, tab2, tab3 = st.tabs([
-        "📊 Weakness Matrix",
-        "⚡ Live Replay Monitor",
-        "🔎 Review Analyzer",
+        "📊 Performa Produk",
+        "⚡ Pantau Lonjakan",
+        "🔎 Cek Ulasan",
     ])
     with tab1:
         render_tab_weakness_matrix(df, phrases_df, filters)
