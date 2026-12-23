@@ -1,0 +1,103 @@
+product_id,product_short,aspect,segment,phrase,frequency,sample_size
+6383,Advanced Snail 92,effectiveness,low_star_le_2,cocok,38,57
+6383,Advanced Snail 92,effectiveness,low_star_le_2,membuat,22,57
+6383,Advanced Snail 92,effectiveness,low_star_le_2,malah,16,57
+6383,Advanced Snail 92,effectiveness,low_star_le_2,banyak,16,57
+6383,Advanced Snail 92,effectiveness,low_star_le_2,kering,14,57
+6383,Advanced Snail 92,effectiveness,low_star_le_2,beli,14,57
+6383,Advanced Snail 92,effectiveness,low_star_le_2,berminyak,13,57
+6383,Advanced Snail 92,effectiveness,low_star_le_2,essence,13,57
+6383,Advanced Snail 92,effectiveness,low_star_le_2,dia,12,57
+6383,Advanced Snail 92,effectiveness,low_star_le_2,setelah,12,57
+6383,Advanced Snail 92,packaging,low_star_le_2,membuat,27,66
+6383,Advanced Snail 92,packaging,low_star_le_2,suka,22,66
+6383,Advanced Snail 92,packaging,low_star_le_2,cocok,21,66
+6383,Advanced Snail 92,packaging,low_star_le_2,dia,20,66
+6383,Advanced Snail 92,packaging,low_star_le_2,jar,19,66
+6383,Advanced Snail 92,packaging,low_star_le_2,packagingnya,19,66
+6383,Advanced Snail 92,packaging,low_star_le_2,teksturnya,17,66
+6383,Advanced Snail 92,packaging,low_star_le_2,banyak,16,66
+6383,Advanced Snail 92,packaging,low_star_le_2,setelah,16,66
+6383,Advanced Snail 92,packaging,low_star_le_2,higienis,15,66
+6383,Advanced Snail 92,texture,low_star_le_2,cocok,18,36
+6383,Advanced Snail 92,texture,low_star_le_2,membuat,18,36
+6383,Advanced Snail 92,texture,low_star_le_2,suka,12,36
+6383,Advanced Snail 92,texture,low_star_le_2,setelah,11,36
+6383,Advanced Snail 92,texture,low_star_le_2,lengket,10,36
+6383,Advanced Snail 92,texture,low_star_le_2,benar,10,36
+6383,Advanced Snail 92,texture,low_star_le_2,teksturnya,10,36
+6383,Advanced Snail 92,texture,low_star_le_2,pas,9,36
+6383,Advanced Snail 92,texture,low_star_le_2,dia,8,36
+6383,Advanced Snail 92,texture,low_star_le_2,lembab,8,36
+6383,Advanced Snail 92,value_for_money,low_star_le_2,cocok,34,69
+6383,Advanced Snail 92,value_for_money,low_star_le_2,membuat,30,69
+6383,Advanced Snail 92,value_for_money,low_star_le_2,lengket,18,69
+6383,Advanced Snail 92,value_for_money,low_star_le_2,suka,16,69
+6383,Advanced Snail 92,value_for_money,low_star_le_2,teksturnya,16,69
+6383,Advanced Snail 92,value_for_money,low_star_le_2,dia,15,69
+6383,Advanced Snail 92,value_for_money,low_star_le_2,setelah,14,69
+6383,Advanced Snail 92,value_for_money,low_star_le_2,kering,14,69
+6383,Advanced Snail 92,value_for_money,low_star_le_2,jerawat,13,69
+6383,Advanced Snail 92,value_for_money,low_star_le_2,pas,13,69
+19048,Aloe Sun Cream,effectiveness,low_star_le_2,cocok,44,46
+19048,Aloe Sun Cream,effectiveness,low_star_le_2,membuat,17,46
+19048,Aloe Sun Cream,effectiveness,low_star_le_2,enak,14,46
+19048,Aloe Sun Cream,effectiveness,low_star_le_2,setelah,14,46
+19048,Aloe Sun Cream,effectiveness,low_star_le_2,padahal,12,46
+19048,Aloe Sun Cream,effectiveness,low_star_le_2,bagus,11,46
+19048,Aloe Sun Cream,effectiveness,low_star_le_2,ss,11,46
+19048,Aloe Sun Cream,effectiveness,low_star_le_2,skin,10,46
+19048,Aloe Sun Cream,effectiveness,low_star_le_2,berminyak,10,46
+19048,Aloe Sun Cream,effectiveness,low_star_le_2,pemakaian,10,46
+19048,Aloe Sun Cream,packaging,low_star_le_2,selalu,2,5
+19048,Aloe Sun Cream,packaging,low_star_le_2,berbagai,2,5
+19048,Aloe Sun Cream,texture,low_star_le_2,cocok,17,44
+19048,Aloe Sun Cream,texture,low_star_le_2,membuat,16,44
+19048,Aloe Sun Cream,texture,low_star_le_2,suka,13,44
+19048,Aloe Sun Cream,texture,low_star_le_2,bagus,11,44
+19048,Aloe Sun Cream,texture,low_star_le_2,berminyak,11,44
+19048,Aloe Sun Cream,texture,low_star_le_2,berat,10,44
+19048,Aloe Sun Cream,texture,low_star_le_2,lengket,9,44
+19048,Aloe Sun Cream,texture,low_star_le_2,skin,9,44
+19048,Aloe Sun Cream,texture,low_star_le_2,padahal,8,44
+19048,Aloe Sun Cream,texture,low_star_le_2,oily,8,44
+19048,Aloe Sun Cream,value_for_money,low_star_le_2,cocok,37,69
+19048,Aloe Sun Cream,value_for_money,low_star_le_2,membuat,35,69
+19048,Aloe Sun Cream,value_for_money,low_star_le_2,good,25,69
+19048,Aloe Sun Cream,value_for_money,low_star_le_2,pas,21,69
+19048,Aloe Sun Cream,value_for_money,low_star_le_2,oily,16,69
+19048,Aloe Sun Cream,value_for_money,low_star_le_2,berminyak,15,69
+19048,Aloe Sun Cream,value_for_money,low_star_le_2,enak,15,69
+19048,Aloe Sun Cream,value_for_money,low_star_le_2,harganya,11,69
+19048,Aloe Sun Cream,value_for_money,low_star_le_2,setelah,11,69
+19048,Aloe Sun Cream,value_for_money,low_star_le_2,ku,10,69
+6383,Advanced Snail 92,overall_hidden,hidden_complaints,benar benar,75,754
+6383,Advanced Snail 92,overall_hidden,hidden_complaints,bekas jerawat,64,754
+6383,Advanced Snail 92,overall_hidden,hidden_complaints,membuat lembab,51,754
+6383,Advanced Snail 92,overall_hidden,hidden_complaints,isinya banyak,50,754
+6383,Advanced Snail 92,overall_hidden,hidden_complaints,malam hari,48,754
+6383,Advanced Snail 92,overall_hidden,hidden_complaints,teksturnya lengket,45,754
+6383,Advanced Snail 92,overall_hidden,hidden_complaints,lendir siput,45,754
+6383,Advanced Snail 92,overall_hidden,hidden_complaints,pertama kali,43,754
+6383,Advanced Snail 92,overall_hidden,hidden_complaints,all one,28,754
+6383,Advanced Snail 92,overall_hidden,hidden_complaints,cepat meresap,26,754
+6383,Advanced Snail 92,overall_hidden,hidden_complaints,make up,25,754
+6383,Advanced Snail 92,overall_hidden,hidden_complaints,kayak lendir,25,754
+6383,Advanced Snail 92,overall_hidden,hidden_complaints,lengket pas,24,754
+6383,Advanced Snail 92,overall_hidden,hidden_complaints,membuat berminyak,24,754
+6383,Advanced Snail 92,overall_hidden,hidden_complaints,membuat glowing,22,754
+19048,Aloe Sun Cream,overall_hidden,hidden_complaints,white cast,199,1127
+19048,Aloe Sun Cream,overall_hidden,hidden_complaints,membuat berminyak,102,1127
+19048,Aloe Sun Cream,overall_hidden,hidden_complaints,so far,53,1127
+19048,Aloe Sun Cream,overall_hidden,hidden_complaints,membuat kusam,49,1127
+19048,Aloe Sun Cream,overall_hidden,hidden_complaints,spf 50,46,1127
+19048,Aloe Sun Cream,overall_hidden,hidden_complaints,pertama kali,45,1127
+19048,Aloe Sun Cream,overall_hidden,hidden_complaints,acne prone,43,1127
+19048,Aloe Sun Cream,overall_hidden,hidden_complaints,membuat breakout,40,1127
+19048,Aloe Sun Cream,overall_hidden,hidden_complaints,make up,39,1127
+19048,Aloe Sun Cream,overall_hidden,hidden_complaints,benar benar,38,1127
+19048,Aloe Sun Cream,overall_hidden,hidden_complaints,salah satu,37,1127
+19048,Aloe Sun Cream,overall_hidden,hidden_complaints,dia membuat,33,1127
+19048,Aloe Sun Cream,overall_hidden,hidden_complaints,teksturnya ringan,33,1127
+19048,Aloe Sun Cream,overall_hidden,hidden_complaints,membuat lembab,33,1127
+19048,Aloe Sun Cream,overall_hidden,hidden_complaints,gampang blend,32,1127

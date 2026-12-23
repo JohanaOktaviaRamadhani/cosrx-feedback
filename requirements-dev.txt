@@ -1,0 +1,26 @@
+# Core Data & Numerical
+pandas
+numpy
+scipy
+
+# Visualization
+matplotlib
+seaborn
+plotly
+
+# NLP & Machine Learning
+scikit-learn
+nltk
+Sastrawi
+
+# Notebooks & Execution
+jupyter
+ipykernel
+nbformat
+nbconvert
+
+# Testing & Quality
+pytest
+
+# App Runtime (for local parity)
+streamlit

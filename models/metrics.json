@@ -1,0 +1,128 @@
+{
+  "model_type": "Binary TF-IDF (1-2 gram) + LogisticRegression (class_weight='balanced')",
+  "labeling_scheme": {
+    "Perlu Perhatian": "star <= 3",
+    "Positif": "star >= 4"
+  },
+  "test_size": 0.2,
+  "random_state": 42,
+  "trained_at_utc": "2026-12-23T10:55:37.039123+00:00",
+  "aspects": {
+    "effectiveness": {
+      "star_column": "star_effectiveness",
+      "model_file": "absa_effectiveness.joblib",
+      "n_total": 8272,
+      "n_train": 6617,
+      "n_test": 1655,
+      "macro_f1": 0.7164,
+      "weighted_f1": 0.9449,
+      "attention_precision": 0.4444,
+      "attention_recall": 0.4819,
+      "attention_f1": 0.4624,
+      "attention_f2": 0.4739,
+      "pr_auc": 0.4425,
+      "per_class": {
+        "Perlu Perhatian": {
+          "precision": 0.4444,
+          "recall": 0.4819,
+          "f1": 0.4624,
+          "support": 83
+        },
+        "Positif": {
+          "precision": 0.9725,
+          "recall": 0.9682,
+          "f1": 0.9704,
+          "support": 1572
+        }
+      },
+      "accuracy": 0.9438
+    },
+    "packaging": {
+      "star_column": "star_packaging",
+      "model_file": "absa_packaging.joblib",
+      "n_total": 8313,
+      "n_train": 6650,
+      "n_test": 1663,
+      "macro_f1": 0.6392,
+      "weighted_f1": 0.8918,
+      "attention_precision": 0.2741,
+      "attention_recall": 0.4696,
+      "attention_f1": 0.3462,
+      "attention_f2": 0.411,
+      "pr_auc": 0.3393,
+      "per_class": {
+        "Perlu Perhatian": {
+          "precision": 0.2741,
+          "recall": 0.4696,
+          "f1": 0.3462,
+          "support": 115
+        },
+        "Positif": {
+          "precision": 0.9584,
+          "recall": 0.9076,
+          "f1": 0.9323,
+          "support": 1548
+        }
+      },
+      "accuracy": 0.8773
+    },
+    "texture": {
+      "star_column": "star_texture",
+      "model_file": "absa_texture.joblib",
+      "n_total": 8272,
+      "n_train": 6617,
+      "n_test": 1655,
+      "macro_f1": 0.6043,
+      "weighted_f1": 0.8884,
+      "attention_precision": 0.2169,
+      "attention_recall": 0.3905,
+      "attention_f1": 0.2789,
+      "attention_f2": 0.3366,
+      "pr_auc": 0.2429,
+      "per_class": {
+        "Perlu Perhatian": {
+          "precision": 0.2169,
+          "recall": 0.3905,
+          "f1": 0.2789,
+          "support": 105
+        },
+        "Positif": {
+          "precision": 0.9563,
+          "recall": 0.9045,
+          "f1": 0.9297,
+          "support": 1550
+        }
+      },
+      "accuracy": 0.8719
+    },
+    "value_for_money": {
+      "star_column": "star_value_for_money",
+      "model_file": "absa_value_for_money.joblib",
+      "n_total": 8313,
+      "n_train": 6650,
+      "n_test": 1663,
+      "macro_f1": 0.5802,
+      "weighted_f1": 0.8124,
+      "attention_precision": 0.2282,
+      "attention_recall": 0.3696,
+      "attention_f1": 0.2822,
+      "attention_f2": 0.3288,
+      "pr_auc": 0.2258,
+      "per_class": {
+        "Perlu Perhatian": {
+          "precision": 0.2282,
+          "recall": 0.3696,
+          "f1": 0.2822,
+          "support": 184
+        },
+        "Positif": {
+          "precision": 0.915,
+          "recall": 0.8445,
+          "f1": 0.8783,
+          "support": 1479
+        }
+      },
+      "accuracy": 0.7919
+    }
+  }
+}
